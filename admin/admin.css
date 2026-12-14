@@ -241,3 +241,6 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .lead--chat { border-left-color: #25A366; }
 .lead--chat .call__ic { background: #E3F6EC; color: #1C8A55; }
 .call__what { margin: .35rem 0 0; font-weight: 500; color: var(--ink); }
+.call__btn { display: inline-flex; align-items: center; gap: .4rem; margin: .5rem 0 0; padding: .4rem .7rem; border-radius: .75rem; background: #E3F6EC; color: #1C6B45; }
+.call__btn svg { width: .95rem; height: .95rem; flex: none; }
+.call__btn b { font-weight: 600; }
