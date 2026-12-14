@@ -238,3 +238,6 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .lead--call .lead__src { border-top: 0; padding-top: 0; }
 .call__side { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
 @media (max-width: 520px) { .lead--call { grid-template-columns: auto 1fr; } .call__side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; } }
+.lead--chat { border-left-color: #25A366; }
+.lead--chat .call__ic { background: #E3F6EC; color: #1C8A55; }
+.call__what { margin: .35rem 0 0; font-weight: 500; color: var(--ink); }

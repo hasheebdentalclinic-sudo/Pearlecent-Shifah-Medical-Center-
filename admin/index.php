@@ -366,7 +366,7 @@ function icon(string $n): string
 
 function shell_top(string $title, string $active, array $me): void
 {
-    $new = (int) db()->query("SELECT COUNT(*) FROM leads WHERE status = 'new' AND type = 'Appointment request'")->fetchColumn();
+    $new = (int) db()->query("SELECT COUNT(*) FROM leads WHERE status = 'new' AND type = 'Appointment request' AND (TRIM(COALESCE(name, '')) <> '' OR TRIM(COALESCE(mobile, '')) <> '')")->fetchColumn();
     $nav = [['leads', 'Leads'], ['gallery', 'Gallery'], ['dentists', 'Dentists'], ['account', 'Account']];
     ?><!doctype html>
 <html lang="en">
@@ -383,7 +383,7 @@ function shell_top(string $title, string $active, array $me): void
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pearlecent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=5">
 <meta name="csrf" content="<?= h(csrf_token()) ?>">
 <script src="admin.js?v=3" defer></script>
 </head>
@@ -428,7 +428,7 @@ function login_view(string $error, string $username): void
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pearlecent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=5">
 <script src="admin.js?v=3" defer></script>
 </head>
 <body class="adm adm--login">
@@ -684,7 +684,7 @@ foreach ($q->fetchAll() as $r) {
     $byDay[$r['d']][$k] = ($byDay[$r['d']][$k] ?? 0) + (int) $r['n'];
 }
 $sumAll = array_sum($bySrc);
-$sNew = (int) $db->query("SELECT COUNT(*) FROM leads WHERE status = 'new' AND type = 'Appointment request'")->fetchColumn();
+$sNew = (int) $db->query("SELECT COUNT(*) FROM leads WHERE status = 'new' AND type = 'Appointment request' AND (TRIM(COALESCE(name, '')) <> '' OR TRIM(COALESCE(mobile, '')) <> '')")->fetchColumn();
 
 // Top treatments and landing pages: all filters.
 $top = function (string $col) use ($db, $where, $args): array {
@@ -800,13 +800,25 @@ $rangeText = $day1 === $day2 ? date('j M Y', strtotime($day1)) : date('j M', str
   <?php if (!$rows): ?><p class="empty card">No leads match these filters.</p><?php endif; ?>
   <div class="llist">
   <?php foreach ($rows as $r): $wa = wa_number($r['mobile']); $sk = src_key($r['source'] ?? null); ?>
-  <?php if ($r['type'] === 'Phone call'): /* call button taps: a small "call" row, no status or note */ ?>
-    <article class="card lead lead--call">
-      <span class="call__ic" aria-hidden="true"><?= icon('call') ?></span>
+  <?php
+    // Leads without a name or number (call taps, chat taps, empty booking forms): a small card that says where to find the person.
+    $noContact = ($r['type'] === 'Phone call') || (trim((string) $r['name']) === '' && trim((string) $r['mobile']) === '');
+    if ($noContact):
+      $isCall = $r['type'] === 'Phone call';
+      $kind = $isCall ? ['call', 'Call button tapped', 'The website does not get the caller’s number. Check the clinic phone’s call log at this time.']
+            : ($r['type'] === 'Appointment request'
+                ? ['chat', 'Booking form sent (no name or number)', 'The visitor sent the booking form to the clinic WhatsApp without filling in their name or number. If they sent the message, you will find their number in WhatsApp at this time.']
+                : ['chat', 'Chat opened (' . $r['type'] . ')', 'The visitor tapped a chat button and was sent to the clinic WhatsApp. If they sent the message, you will find their number in WhatsApp at this time.']);
+  ?>
+    <article class="card lead lead--call<?= $isCall ? '' : ' lead--chat' ?>">
+      <span class="call__ic" aria-hidden="true"><?= icon($kind[0]) ?></span>
       <div class="call__body">
-        <h3>Call button tapped</h3>
+        <h3><?= h($kind[1]) ?></h3>
         <p class="muted tiny"><?= h(dubai_time($r['created_at'])) ?><?= $r['page'] ? ' · ' . h($r['page']) : '' ?></p>
-        <p class="call__hint tiny">The website does not get the caller’s number. Check the clinic phone’s call log at this time.</p>
+        <?php if ($r['treatment'] || $r['dentist'] || $r['pref_day'] || $r['pref_time']): ?>
+        <p class="call__what tiny"><?= h(implode(' · ', array_filter([$r['treatment'], $r['dentist'], trim(($r['pref_day'] ?? '') . ' ' . ($r['pref_time'] ?? ''))]))) ?></p>
+        <?php endif; ?>
+        <p class="call__hint tiny"><?= h($kind[2]) ?></p>
         <details class="lead__src">
           <summary>Source details</summary>
           <dl class="lead__dl">
@@ -819,7 +831,7 @@ $rangeText = $day1 === $day2 ? date('j M Y', strtotime($day1)) : date('j M', str
       </div>
       <div class="call__side">
         <span class="sbadge src-<?= $sk ?>"><?= h(SRC[$sk][0]) ?></span>
-        <?= row_form('lead_delete', (int) $r['id'], icon('trash') . '<span class="sr">Delete</span>', ['back' => '?' . $qs], 'Delete this call click?', 'ib--danger') ?>
+        <?= row_form('lead_delete', (int) $r['id'], icon('trash') . '<span class="sr">Delete</span>', ['back' => '?' . $qs], 'Delete this?', 'ib--danger') ?>
       </div>
     </article>
   <?php continue; endif; ?>
