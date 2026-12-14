@@ -383,7 +383,7 @@ function shell_top(string $title, string $active, array $me): void
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pearlecent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="admin.css?v=3">
+<link rel="stylesheet" href="admin.css?v=4">
 <meta name="csrf" content="<?= h(csrf_token()) ?>">
 <script src="admin.js?v=3" defer></script>
 </head>
@@ -428,7 +428,7 @@ function login_view(string $error, string $username): void
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pearlecent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="admin.css?v=3">
+<link rel="stylesheet" href="admin.css?v=4">
 <script src="admin.js?v=3" defer></script>
 </head>
 <body class="adm adm--login">
@@ -800,6 +800,29 @@ $rangeText = $day1 === $day2 ? date('j M Y', strtotime($day1)) : date('j M', str
   <?php if (!$rows): ?><p class="empty card">No leads match these filters.</p><?php endif; ?>
   <div class="llist">
   <?php foreach ($rows as $r): $wa = wa_number($r['mobile']); $sk = src_key($r['source'] ?? null); ?>
+  <?php if ($r['type'] === 'Phone call'): /* call button taps: a small "call" row, no status or note */ ?>
+    <article class="card lead lead--call">
+      <span class="call__ic" aria-hidden="true"><?= icon('call') ?></span>
+      <div class="call__body">
+        <h3>Call button tapped</h3>
+        <p class="muted tiny"><?= h(dubai_time($r['created_at'])) ?><?= $r['page'] ? ' · ' . h($r['page']) : '' ?></p>
+        <p class="call__hint tiny">The website does not get the caller’s number. Check the clinic phone’s call log at this time.</p>
+        <details class="lead__src">
+          <summary>Source details</summary>
+          <dl class="lead__dl">
+            <div><dt>Source</dt><dd><?= h($r['source'] ?: 'Unknown') ?></dd></div>
+            <?php foreach (['gclid' => 'gclid', 'utm_source' => 'utm_source', 'utm_medium' => 'utm_medium', 'utm_campaign' => 'utm_campaign', 'utm_term' => 'utm_term', 'referrer' => 'Referrer', 'landing_page' => 'Landing page'] as $c => $l): ?>
+            <div><dt><?= h($l) ?></dt><dd class="tiny"><?= ($r[$c] ?? '') !== '' && $r[$c] !== null ? h($r[$c]) : '<span class="muted">–</span>' ?></dd></div>
+            <?php endforeach; ?>
+          </dl>
+        </details>
+      </div>
+      <div class="call__side">
+        <span class="sbadge src-<?= $sk ?>"><?= h(SRC[$sk][0]) ?></span>
+        <?= row_form('lead_delete', (int) $r['id'], icon('trash') . '<span class="sr">Delete</span>', ['back' => '?' . $qs], 'Delete this call click?', 'ib--danger') ?>
+      </div>
+    </article>
+  <?php continue; endif; ?>
     <article class="card lead st-<?= h($r['status']) ?>">
       <header class="lead__top">
         <div>

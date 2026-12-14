@@ -228,3 +228,13 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   .kpis--5 .kpi--hot { grid-column: 1 / -1; }
   .tops { grid-template-columns: 1fr; }
 }
+
+/* phone call clicks: compact "call" row instead of a full lead card */
+.lead--call { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: start; border-left-color: #1E8E3E; }
+.call__ic { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #E6F4EA; color: #1E8E3E; }
+.call__ic svg { width: 1.2rem; height: 1.2rem; }
+.call__body h3 { margin: 0; font-size: 1rem; }
+.call__hint { margin: .35rem 0 .5rem; color: var(--soft); }
+.lead--call .lead__src { border-top: 0; padding-top: 0; }
+.call__side { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+@media (max-width: 520px) { .lead--call { grid-template-columns: auto 1fr; } .call__side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; } }
